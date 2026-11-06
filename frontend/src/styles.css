@@ -1,0 +1,985 @@
+:root {
+  --sidebar-bg: #1f2937;
+  --sidebar-fg: #d1d5db;
+  --sidebar-muted: #9ca3af;
+  --sidebar-active: #2563eb;
+  --border: #e5e7eb;
+  --muted: #6b7280;
+  --selected: #eff6ff;
+  --error-bg: #fef2f2;
+  --error-fg: #b91c1c;
+  --header-height: 48px;
+  --focus-ring: #2563eb;
+  font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 14px;
+  color: #111827;
+  background: #f9fafb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* 앱 뼈대: 왼쪽 사이드바, 오른쪽 헤더 + 본문. 본문만 스크롤된다. */
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+.main-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 사이드바 */
+.sidebar {
+  overflow-y: auto;
+  padding: 0 0 max(16px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-fg);
+}
+
+.sidebar :focus-visible {
+  outline-color: #fff;
+  outline-offset: -2px;
+}
+
+/* 로고 영역: 오른쪽 헤더와 같은 높이로 맞춘다 */
+.sidebar-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--header-height) + env(safe-area-inset-top));
+  margin-bottom: 8px;
+  padding: env(safe-area-inset-top) 8px 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--sidebar-bg);
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+
+.menu-group {
+  margin-top: 12px;
+}
+
+.menu-group-title {
+  padding: 4px 20px;
+  font-size: 12px;
+  color: var(--sidebar-muted);
+}
+
+.sidebar-status {
+  padding: 8px 20px;
+  font-size: 13px;
+  color: var(--sidebar-muted);
+}
+
+.menu-link {
+  display: block;
+  padding: 8px 20px;
+  color: var(--sidebar-fg);
+  text-decoration: none;
+}
+
+.menu-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.menu-link.active {
+  background: var(--sidebar-active);
+  color: #fff;
+}
+
+.scrim {
+  display: none;
+}
+
+/* 헤더 */
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: calc(var(--header-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(24px, env(safe-area-inset-right)) 0 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-brand {
+  display: none;
+  font-size: 17px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sidebar-close {
+  display: none;
+  color: var(--sidebar-fg);
+}
+
+.menu-button {
+  display: none;
+  margin-left: -10px;
+}
+
+.menu-button:hover {
+  background: #f3f4f6;
+}
+
+.breadcrumb {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.breadcrumb-parent {
+  color: var(--muted);
+}
+
+.breadcrumb-sep {
+  margin: 0 6px;
+}
+
+.breadcrumb-current {
+  font-weight: 600;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.header-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 탭 줄: 열린 화면들 */
+.tabbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px max(20px, env(safe-area-inset-right)) 0 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabbar-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tab {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  max-width: 220px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: #f3f4f6;
+  color: var(--muted);
+}
+
+.tab.active {
+  background: #fff;
+  color: var(--sidebar-active);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--sidebar-active);
+}
+
+.tab-title {
+  min-width: 0;
+  padding: 5px 10px;
+  font-size: 13px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.tab-title:has(+ .tab-close) {
+  padding-right: 2px;
+}
+
+.tab-close {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tab-close:hover {
+  background: #e5e7eb;
+}
+
+.tab-dirty {
+  margin-left: 4px;
+  color: #d97706;
+  font-size: 10px;
+}
+
+.tabbar-close-all {
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+/* 탭 아래 줄: 왼쪽 메뉴 위치, 오른쪽 공통 버튼 */
+.page-header {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 40px;
+  padding: 4px max(20px, env(safe-area-inset-right)) 4px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.common-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* 본문: 탭마다 따로 스크롤된다 (탭을 옮겨도 스크롤 위치 유지) */
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tab-page {
+  height: 100%;
+  overflow: auto;
+  padding: 10px max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 20px;
+}
+
+.tab-page[hidden] {
+  display: none;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* 화면 공통 요소: 화면 전용 버튼 줄, 버튼, 입력 */
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.btn {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  border-color: var(--sidebar-active);
+  background: var(--sidebar-active);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+/* 토스트 알림 (components/toast) */
+.toast-region {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 8px 12px 14px;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.25);
+  pointer-events: auto;
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.toast-success .toast-icon {
+  background: #16a34a;
+}
+
+.toast-info .toast-icon {
+  background: var(--sidebar-active);
+}
+
+.toast-error {
+  background: #991b1b;
+}
+
+.toast-error .toast-icon {
+  background: #fff;
+  color: #991b1b;
+}
+
+.toast-text {
+  flex: 1;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 8px 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.field > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.input {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+
+.input:read-only {
+  background: #f3f4f6;
+  color: var(--muted);
+}
+
+.btn-small {
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.hint {
+  flex-shrink: 0;
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+/* 공통 그리드 (ErpGrid, 내부는 Tabulator) */
+.erp-grid.tabulator {
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 13px;
+}
+
+.erp-grid.tabulator .tabulator-header,
+.erp-grid.tabulator .tabulator-header .tabulator-col {
+  background: #f3f4f6;
+}
+
+.erp-grid.tabulator .tabulator-header {
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.erp-grid.tabulator .tabulator-header .tabulator-col {
+  border-right: 1px solid var(--border);
+}
+
+.erp-grid.tabulator .tabulator-row {
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.erp-grid.tabulator .tabulator-row .tabulator-cell {
+  padding: 5px 8px;
+}
+
+.erp-grid.tabulator .tabulator-row.tabulator-selectable:hover,
+.erp-grid.tabulator .tabulator-row:hover {
+  background: #f9fafb;
+}
+
+.erp-grid.tabulator .tabulator-row.erp-row-selected,
+.erp-grid.tabulator .tabulator-row.erp-row-selected .tabulator-cell.tabulator-frozen {
+  background: var(--selected);
+}
+
+/* 선택한 행은 왼쪽 막대로도 표시 (신규·수정 색이 있어도 보이도록) */
+.erp-grid.tabulator .tabulator-row.erp-row-selected {
+  box-shadow: inset 3px 0 0 var(--sidebar-active);
+}
+
+/* 저장 전 행 상태 (useGridChanges 의 rowStatusClass) */
+.erp-grid.tabulator .tabulator-row.row-new,
+.erp-grid.tabulator .tabulator-row.row-new .tabulator-cell.tabulator-frozen {
+  background: #f0fdf4;
+}
+
+.erp-grid.tabulator .tabulator-row.row-dirty,
+.erp-grid.tabulator .tabulator-row.row-dirty .tabulator-cell.tabulator-frozen {
+  background: #fffbeb;
+}
+
+.erp-grid.tabulator .tabulator-row.row-deleted,
+.erp-grid.tabulator .tabulator-row.row-deleted .tabulator-cell.tabulator-frozen {
+  background: #fef2f2;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.erp-grid.tabulator .tabulator-cell.tabulator-editing {
+  border: 1px solid var(--sidebar-active);
+  background: #fff;
+}
+
+.erp-grid.tabulator .tabulator-placeholder-contents {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.erp-grid input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.erp-grid input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}
+
+/* 메뉴관리 트리의 메뉴명 칸 */
+.tree-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 11px;
+}
+
+.badge-dirty {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* 화면 기본 틀 (PageLayout): 맨 위 조회조건 + 남은 높이를 채우는 본문 */
+.page-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 360px;
+}
+
+.page-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-panel {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-field > span {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.search-field .input {
+  min-width: 130px;
+}
+
+.search-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-range .input {
+  width: 132px;
+  min-width: 0;
+}
+
+/* 영역 나누기 (Split) */
+.split-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.panel-box {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.panel-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  margin-bottom: 6px;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-body.scroll {
+  display: block;
+  overflow: auto;
+}
+
+.panel-body > p:not(.hint),
+.tab-scroll > p:not(.hint),
+.inner-tabpanel > p {
+  margin: 0;
+}
+
+/* 영역을 꽉 채우는 그리드 (ErpGrid fill) */
+.erp-grid-wrap.fill {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.erp-grid-wrap.fill > .erp-grid {
+  height: 100%;
+}
+
+/* 화면 안의 탭 (Tabs) */
+.inner-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-body > .inner-tabs {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.inner-tablist {
+  flex-shrink: 0;
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.inner-tab {
+  flex-shrink: 0;
+  margin-bottom: -1px;
+  padding: 6px 12px;
+  font-size: 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.inner-tab.active {
+  border-bottom-color: var(--sidebar-active);
+  color: var(--sidebar-active);
+  font-weight: 600;
+}
+
+.inner-tabpanel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.inner-tabpanel[hidden] {
+  display: none;
+}
+
+.tab-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.textarea {
+  height: auto;
+  min-height: 180px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.memo-field {
+  flex: 1;
+}
+
+/* 모바일·태블릿: 사이드바를 서랍 메뉴로 바꾼다. MainLayout 의 DESKTOP_QUERY 와 맞출 것 */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: min(280px, 85vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    /* 닫힐 때는 밀려 나간 뒤에 숨긴다 */
+    transition:
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+
+  /* 열릴 때는 바로 보이게 해서 닫기 버튼이 포커스를 받을 수 있게 한다 */
+  .sidebar.open {
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 0.2s ease,
+      visibility 0s;
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+  }
+
+  .menu-link {
+    padding: 13px 20px;
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(17, 24, 39, 0.5);
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+
+  .header,
+  .tabbar,
+  .page-header {
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  .header-brand {
+    display: inline;
+  }
+
+  .tab-page {
+    padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+
+  /* iOS 에서 입력칸을 누를 때 화면이 확대되지 않도록 16px 이상 */
+  .input {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  .btn-small {
+    min-height: 32px;
+    font-size: 13px;
+  }
+
+  /* 좁은 화면에서는 영역을 위아래로 쌓고, 화면 전체를 스크롤한다 */
+  .page-layout {
+    height: auto;
+  }
+
+  .split-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: none !important;
+  }
+
+  .panel-box,
+  .page-body > .inner-tabs {
+    height: 420px;
+  }
+
+  .panel-box:has(> .panel-body.scroll) {
+    height: auto;
+  }
+
+  /* 조회조건: 이름을 입력칸 위로 올려 폭을 확보한다 */
+  .search-field {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .search-field .input {
+    min-width: 0;
+  }
+
+  .search-range .input {
+    flex: 1;
+    width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .breadcrumb-parent,
+  .header-user-name {
+    display: none;
+  }
+
+  /* 좁은 화면에서는 알림을 아래쪽 가운데에 꽉 차게 */
+  .toast-region {
+    right: 16px;
+    left: 16px;
+    align-items: stretch;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+
+  .toast {
+    animation: none;
+  }
+}

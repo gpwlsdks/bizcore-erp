@@ -1,0 +1,20 @@
+# 로컬 개발용 PostgreSQL
+# 실행: docker compose -f docker/docker-compose.yml up -d
+# 접속값은 backend/src/main/resources/application.yml 기본값과 동일
+services:
+  postgres:
+    image: postgres:16
+    container_name: bizcore-postgres
+    environment:
+      POSTGRES_DB: bizcore
+      POSTGRES_USER: bizcore
+      POSTGRES_PASSWORD: bizcore
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"
+    volumes:
+      - bizcore-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  bizcore-pgdata:

@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: bizcore-erp
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bizcore}
+    username: ${DB_USERNAME:bizcore}
+    password: ${DB_PASSWORD:bizcore}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # 스키마는 Flyway 로만 변경한다
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+# 조회 쿼리용 MyBatis. XML 은 업무 모듈별 폴더에 둔다 (예: mapper/system/CodeQueryMapper.xml)
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true            # group_code -> groupCode
+    arg-name-based-constructor-auto-mapping: true # 결과를 Java record 생성자에 이름으로 매핑
+    default-fetch-size: 500
+    default-statement-timeout: 30                 # 초
+    log-prefix: "mybatis."                        # SQL 로그를 mybatis.* 로거로 모은다
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+erp:
+  tenant:
+    header: X-Tenant-Id
+    default-id: DEFAULT
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    # 로컬에서는 MyBatis 매퍼가 실행하는 SQL 과 파라미터를 로그로 본다
+    mybatis: debug

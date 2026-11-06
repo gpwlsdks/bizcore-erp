@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itconv.erp.module.system.code.CodeQueryMapper">
+
+    <!-- 코드그룹 목록 + 그룹별 코드 수 (전체 / 사용 중). 검색조건은 값이 있을 때만 붙는다 -->
+    <select id="findGroupSummaries" resultType="com.itconv.erp.module.system.code.CodeDto$GroupSummary">
+        select g.group_code,
+               g.group_name,
+               g.description,
+               g.use_yn,
+               count(c.id)                                as code_count,
+               count(c.id) filter (where c.use_yn = 'Y')  as active_code_count
+          from sys_code_group g
+          left join sys_code c
+            on c.tenant_id = g.tenant_id
+           and c.group_code = g.group_code
+         where g.tenant_id = #{tenantId}
+        <if test="keyword != null">
+           and (g.group_code ilike '%' || #{keyword} || '%'
+                or g.group_name ilike '%' || #{keyword} || '%')
+        </if>
+        <if test="useYn != null">
+           and g.use_yn = #{useYn}
+        </if>
+         group by g.group_code, g.group_name, g.description, g.use_yn
+         order by g.group_code
+    </select>
+
+</mapper>
