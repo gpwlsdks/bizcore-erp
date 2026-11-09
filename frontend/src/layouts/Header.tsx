@@ -1,14 +1,22 @@
-import type { RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import ChangePasswordForm from '../auth/ChangePasswordForm';
+import Modal from '../components/Modal';
 
 interface HeaderProps {
   menuOpen: boolean;
   onMenuClick: () => void;
   menuButtonRef: RefObject<HTMLButtonElement>;
+  onLogout: () => void;
 }
 
 /** 맨 위 줄. 높이는 사이드바 로고 영역과 같다 */
-export default function Header({ menuOpen, onMenuClick, menuButtonRef }: HeaderProps) {
+export default function Header({ menuOpen, onMenuClick, menuButtonRef, onLogout }: HeaderProps) {
+  const { user } = useAuth();
+  const [changingPassword, setChangingPassword] = useState(false);
+  const closePassword = () => setChangingPassword(false);
+
   return (
     <header className="header">
       <button
@@ -38,13 +46,25 @@ export default function Header({ menuOpen, onMenuClick, menuButtonRef }: HeaderP
 
       <div className="header-spacer" />
 
-      {/* 로그인 도입 시 실제 사용자 정보와 메뉴로 교체 */}
       <div className="header-user">
+        <span className="header-tenant muted">{user?.tenantName}</span>
         <span className="header-avatar" aria-hidden="true">
-          U
+          {user?.userName.charAt(0)}
         </span>
-        <span className="header-user-name">사용자</span>
+        <span className="header-user-name">{user?.userName}</span>
+        <button type="button" className="btn btn-small" onClick={() => setChangingPassword(true)}>
+          비밀번호
+        </button>
+        <button type="button" className="btn btn-small" onClick={onLogout}>
+          로그아웃
+        </button>
       </div>
+
+      {changingPassword && (
+        <Modal title="비밀번호 변경" onClose={closePassword}>
+          <ChangePasswordForm onDone={closePassword} cancel={{ label: '취소', onClick: closePassword }} />
+        </Modal>
+      )}
     </header>
   );
 }

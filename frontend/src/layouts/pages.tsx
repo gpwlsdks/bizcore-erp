@@ -10,6 +10,9 @@ const PAGES: Record<string, ComponentType> = {
   [HOME_PATH]: lazy(() => import('../pages/DashboardPage')),
   '/system/codes': lazy(() => import('../modules/system/CodeGroupPage')),
   '/system/menus': lazy(() => import('../modules/system/MenuPage')),
+  '/system/users': lazy(() => import('../modules/system/UserPage')),
+  '/system/roles': lazy(() => import('../modules/system/RolePage')),
+  '/system/pay-settings': lazy(() => import('../modules/hr/PaySettingPage')),
 
   // 화면 가이드 (배치 유형별 견본)
   '/guide/vertical-2': lazy(() => import('../modules/guide/GuideVertical2')),

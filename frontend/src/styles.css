@@ -207,6 +207,135 @@ body {
   font-weight: 600;
 }
 
+.header-tenant {
+  font-size: 13px;
+}
+
+/* 로그인 화면 */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--sidebar-bg);
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(340px, 100%);
+  padding: 24px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.login-brand {
+  margin: 0 0 6px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.login-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.login-message {
+  margin: 0 0 4px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 화면 위에 띄우는 창 (토스트보다 아래) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, 100%);
+  max-height: 100%;
+  padding: 20px;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.issued-message {
+  margin: 0;
+  font-size: 13px;
+}
+
+.issued-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issued-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.issued-id {
+  flex: 0 1 110px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.issued-password {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.app-loading {
+  padding: 24px;
+  color: var(--muted);
+}
+
 /* 탭 줄: 열린 화면들 */
 .tabbar {
   flex-shrink: 0;
@@ -841,6 +970,135 @@ h1 {
   flex: 1;
 }
 
+/* 설정 화면 (급여설정 등): 제목·설명·입력이 있는 묶음을 세로로 쌓는다 */
+.page-body > .inner-tabs > .inner-tabpanel > .stack-fill,
+.stack-fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting-page {
+  padding-right: 4px;
+}
+
+.setting-section {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-section:last-child {
+  border-bottom: 0;
+}
+
+.setting-section h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #1e3a8a;
+}
+
+.setting-desc {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.setting-row .input {
+  width: 120px;
+}
+
+.setting-row .input-day {
+  width: 72px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 6px 16px;
+  margin-bottom: 6px;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-row > span {
+  flex-shrink: 0;
+  width: 92px;
+  font-size: 13px;
+}
+
+.account-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.voucher-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 760px;
+}
+
+.setting-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.setting-label {
+  width: 128px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.radio-hint {
+  margin-left: 4px;
+  font-size: 12px;
+}
+
+.formula-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 /* 모바일·태블릿: 사이드바를 서랍 메뉴로 바꾼다. MainLayout 의 DESKTOP_QUERY 와 맞출 것 */
 @media (max-width: 900px) {
   .layout {
@@ -961,6 +1219,7 @@ h1 {
 
 @media (max-width: 480px) {
   .breadcrumb-parent,
+  .header-tenant,
   .header-user-name {
     display: none;
   }

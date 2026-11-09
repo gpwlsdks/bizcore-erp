@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itconv.erp.module.system.role.RoleQueryMapper">
+
+    <!-- 시스템관리와 그 아래 모든 메뉴 (메뉴코드가 어떻게 지어졌든 트리로 판단한다) -->
+    <sql id="systemMenus">
+        with recursive system_menu (menu_code) as (
+            select menu_code
+              from sys_menu
+             where tenant_id = #{tenantId}
+               and menu_code = 'SYSTEM'
+            union
+            select c.menu_code
+              from sys_menu c
+              join system_menu p
+                on c.parent_menu_code = p.menu_code
+             where c.tenant_id = #{tenantId}
+        )
+    </sql>
+
+    <select id="isSystemMenu" resultType="boolean">
+        <include refid="systemMenus"/>
+        select exists (select 1 from system_menu where menu_code = #{menuCode})
+    </select>
+
+    <select id="isAdmin" resultType="boolean">
+        select exists (
+            select 1
+              from sys_user_role ur
+              join sys_role r
+                on r.tenant_id = ur.tenant_id
+               and r.id = ur.role_id
+             where ur.tenant_id = #{tenantId}
+               and ur.user_id = #{userId}
+               and r.admin_yn = 'Y'
+               and r.use_yn = 'Y')
+    </select>
+
+    <!-- 메뉴에 있는 기능과 역할에 허용된 기능이 모두 Y 일 때만 Y. 역할이 여럿이면 하나라도 Y 면 Y ('Y' > 'N') -->
+    <select id="findPermissions" resultType="com.itconv.erp.module.system.role.MenuPermissionRow">
+        select rm.menu_code,
+               max(case when rm.inquiry_yn  = 'Y' and m.inquiry_yn  = 'Y' then 'Y' else 'N' end) as inquiry_yn,
+               max(case when rm.save_yn     = 'Y' and m.save_yn     = 'Y' then 'Y' else 'N' end) as save_yn,
+               max(case when rm.excel_yn    = 'Y' and m.excel_yn    = 'Y' then 'Y' else 'N' end) as excel_yn,
+               max(case when rm.print_yn    = 'Y' and m.print_yn    = 'Y' then 'Y' else 'N' end) as print_yn,
+               max(case when rm.charge_yn   = 'Y' and m.charge_yn   = 'Y' then 'Y' else 'N' end) as charge_yn,
+               max(case when rm.approval_yn = 'Y' and m.approval_yn = 'Y' then 'Y' else 'N' end) as approval_yn,
+               max(case when rm.privacy_yn  = 'Y' and m.privacy_yn  = 'Y' then 'Y' else 'N' end) as privacy_yn
+          from sys_user_role ur
+          join sys_role r
+            on r.tenant_id = ur.tenant_id
+           and r.id = ur.role_id
+           and r.use_yn = 'Y'
+          join sys_role_menu rm
+            on rm.tenant_id = r.tenant_id
+           and rm.role_id = r.id
+          join sys_menu m
+            on m.tenant_id = rm.tenant_id
+           and m.menu_code = rm.menu_code
+           and m.use_yn = 'Y'
+         where ur.tenant_id = #{tenantId}
+           and ur.user_id = #{userId}
+        <if test="menuCode != null">
+           and rm.menu_code = #{menuCode}
+        </if>
+         group by rm.menu_code
+    </select>
+
+    <select id="findRoles" resultType="com.itconv.erp.module.system.role.RoleDto$RoleRow">
+        select r.role_code,
+               r.role_name,
+               r.description,
+               r.admin_yn,
+               r.use_yn,
+               r.sort_order,
+               count(ur.id) as user_count
+          from sys_role r
+          left join sys_user_role ur
+            on ur.tenant_id = r.tenant_id
+           and ur.role_id = r.id
+         where r.tenant_id = #{tenantId}
+         group by r.role_code, r.role_name, r.description, r.admin_yn, r.use_yn, r.sort_order
+         order by r.sort_order, r.role_code
+    </select>
+
+    <!-- 역할에 줄 수 있는 메뉴와 이 역할의 권한 (menu_ 값은 메뉴에 그 기능이 있는지). 시스템관리 메뉴는 관리자 전용이라 뺀다 -->
+    <select id="findRoleMenus" resultType="com.itconv.erp.module.system.role.RoleDto$RoleMenuRow">
+        <include refid="systemMenus"/>
+        select m.menu_code,
+               m.parent_menu_code,
+               m.menu_name,
+               m.menu_path                        as path,
+               m.sort_order,
+               m.inquiry_yn                       as menu_inquiry_yn,
+               m.save_yn                          as menu_save_yn,
+               m.excel_yn                         as menu_excel_yn,
+               m.print_yn                         as menu_print_yn,
+               m.charge_yn                        as menu_charge_yn,
+               m.approval_yn                      as menu_approval_yn,
+               m.privacy_yn                       as menu_privacy_yn,
+               coalesce(rm.inquiry_yn, 'N')       as inquiry_yn,
+               coalesce(rm.save_yn, 'N')          as save_yn,
+               coalesce(rm.excel_yn, 'N')         as excel_yn,
+               coalesce(rm.print_yn, 'N')         as print_yn,
+               coalesce(rm.charge_yn, 'N')        as charge_yn,
+               coalesce(rm.approval_yn, 'N')      as approval_yn,
+               coalesce(rm.privacy_yn, 'N')       as privacy_yn
+          from sys_menu m
+          left join sys_role r
+            on r.tenant_id = m.tenant_id
+           and r.role_code = #{roleCode}
+          left join sys_role_menu rm
+            on rm.tenant_id = m.tenant_id
+           and rm.role_id = r.id
+           and rm.menu_code = m.menu_code
+         where m.tenant_id = #{tenantId}
+           and m.use_yn = 'Y'
+           and m.menu_code not in (select menu_code from system_menu)
+         order by m.sort_order, m.menu_code
+    </select>
+
+</mapper>

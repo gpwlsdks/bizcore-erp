@@ -2,8 +2,8 @@ import type { FlagKey, Menu } from '../modules/system/menuApi';
 import type { ActionKey } from '../layouts/pageScope';
 
 /**
- * 화면 상단 공통 버튼. 메뉴관리의 권한 체크(Y/N)에 따라 보인다.
- * 나중에 역할별 권한이 생기면 "메뉴에 있는 기능 ∩ 사용자에게 허용된 기능"으로 바꾼다.
+ * 화면 상단 공통 버튼. 서버가 "메뉴에 있는 기능 ∩ 사용자에게 허용된 기능"으로 계산한 값(Y/N)에 따라 보인다.
+ * 버튼을 숨기는 것은 편의일 뿐이고 실제 차단은 서버의 @MenuPermission 이 한다.
  * 담당 권한과 옵션1~5는 버튼이 아니라 화면 안의 동작을 정하는 값이라 여기서는 쓰지 않는다.
  */
 const BUTTONS: { key: ActionKey; flag: FlagKey; label: string; primary?: boolean }[] = [

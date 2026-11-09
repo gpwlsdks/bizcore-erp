@@ -2,6 +2,8 @@ package com.itconv.erp.module.system.menu;
 
 import java.util.List;
 
+import com.itconv.erp.module.system.role.MenuPermissionRow;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -26,11 +28,17 @@ public final class MenuDto {
             String opt1Yn, String opt2Yn, String opt3Yn, String opt4Yn, String opt5Yn,
             List<MenuResponse> children) {
 
-        static MenuResponse of(Menu m, List<MenuResponse> children) {
+        /** permission 이 null 이면 메뉴에 있는 기능 그대로 (관리자, 그룹 메뉴) */
+        static MenuResponse of(Menu m, List<MenuResponse> children, MenuPermissionRow p) {
             return new MenuResponse(
                     m.getMenuCode(), m.getMenuName(), m.getMenuPath(),
-                    m.getInquiryYn(), m.getSaveYn(), m.getExcelYn(), m.getPrintYn(), m.getChargeYn(),
-                    m.getApprovalYn(), m.getPrivacyYn(),
+                    p == null ? m.getInquiryYn() : p.inquiryYn(),
+                    p == null ? m.getSaveYn() : p.saveYn(),
+                    p == null ? m.getExcelYn() : p.excelYn(),
+                    p == null ? m.getPrintYn() : p.printYn(),
+                    p == null ? m.getChargeYn() : p.chargeYn(),
+                    p == null ? m.getApprovalYn() : p.approvalYn(),
+                    p == null ? m.getPrivacyYn() : p.privacyYn(),
                     m.getOpt1Yn(), m.getOpt2Yn(), m.getOpt3Yn(), m.getOpt4Yn(), m.getOpt5Yn(),
                     children);
         }

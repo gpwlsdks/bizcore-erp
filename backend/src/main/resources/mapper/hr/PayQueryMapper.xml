@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itconv.erp.module.hr.pay.PayQueryMapper">
+
+    <!-- 소득 종류(공통코드)마다 계정과목. 공통코드에 종류를 추가하면 화면에도 바로 나온다 -->
+    <select id="findAccounts" resultType="com.itconv.erp.module.hr.pay.PayDto$AccountRow">
+        select c.code      as account_kind,
+               c.code_name as account_kind_name,
+               m.account_code
+          from sys_code c
+          left join pay_account_map m
+            on m.tenant_id = c.tenant_id
+           and m.account_kind = c.code
+         where c.tenant_id = #{tenantId}
+           and c.group_code = 'PAY_ACCOUNT_KIND'
+           and c.use_yn = 'Y'
+         order by c.sort_order, c.code
+    </select>
+
+    <!-- 소득 구분(공통코드)마다 전표 집계 기준. 저장된 값이 없으면 기본값 -->
+    <select id="findVouchers" resultType="com.itconv.erp.module.hr.pay.PayDto$VoucherRow">
+        select c.code                              as income_type,
+               c.code_name                         as income_type_name,
+               coalesce(v.debit_group_by, 'ALL')   as debit_group_by,
+               coalesce(v.credit_mode, 'BY_ITEM')  as credit_mode
+          from sys_code c
+          left join pay_voucher_setting v
+            on v.tenant_id = c.tenant_id
+           and v.income_type = c.code
+         where c.tenant_id = #{tenantId}
+           and c.group_code = 'INCOME_TYPE'
+           and c.use_yn = 'Y'
+         order by c.sort_order, c.code
+    </select>
+
+    <!--
+        소득 구분마다 적요·거래처를 정하는 공제항목.
+        정규직·일용직은 각자의 급여 공제항목 전체, 그 외 소득은 정규직의 소득세·지방소득세만 쓴다.
+    -->
+    <select id="findVoucherItems" resultType="com.itconv.erp.module.hr.pay.PayDto$VoucherItemRow">
+        select c.code        as income_type,
+               i.id          as pay_item_id,
+               i.item_name,
+               i.sort_order,
+               v.summary_text,
+               v.customer_code
+          from sys_code c
+          join pay_item i
+            on i.tenant_id = c.tenant_id
+           and i.scope = 'SALARY'
+           and i.item_type = 'DEDUCT'
+           and i.use_yn = 'Y'
+           and i.employee_kind = case when c.code = 'DAILY' then 'DAILY' else 'REGULAR' end
+           and (c.code in ('REGULAR', 'DAILY') or i.item_code in ('INCOME_TAX', 'LOCAL_TAX'))
+          left join pay_voucher_item v
+            on v.tenant_id = i.tenant_id
+           and v.income_type = c.code
+           and v.pay_item_id = i.id
+         where c.tenant_id = #{tenantId}
+           and c.group_code = 'INCOME_TYPE'
+           and c.use_yn = 'Y'
+         order by c.sort_order, i.sort_order, i.id
+    </select>
+
+</mapper>

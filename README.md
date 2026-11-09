@@ -69,13 +69,36 @@ http://localhost:5173 접속 → 시스템관리 › 공통코드 화면에서 �
 
 - **멀티테넌시**: 한 DB 에서 `tenant_id` 컬럼으로 고객사 데이터를 분리한다.
   모든 업무 테이블에 `tenant_id` 를 두고, 조회는 반드시 `TenantContext.get()` 으로 필터링한다.
-  현재는 요청 헤더 `X-Tenant-Id` (없으면 `DEFAULT`)로 정해지며, 로그인 기능 도입 시 토큰 기반으로 교체한다.
+  고객사는 로그인 토큰에서만 정해진다. 요청 헤더나 파라미터로 받은 고객사 값을 쓰면 안 된다.
 - **스키마 변경은 Flyway 로만** 한다. JPA 는 `ddl-auto: validate`.
   이미 배포된 마이그레이션 파일은 수정하지 말고 새 버전 파일을 추가한다.
 - **공통 컬럼**: `created_at`, `created_by`, `updated_at`, `updated_by` (엔티티는 `BaseEntity` 상속)
 - **API 응답**: 모두 `ApiResponse` 형식 `{ success, data, error }`. 업무 오류는 `BusinessException(ErrorCode)` 로 던진다.
 - **모듈 추가**: 백엔드 `module/{업무}/{기능}` 패키지와 프론트엔드 `modules/{업무}` 를 같은 이름으로 만든다.
   샘플은 `module/system/code` (공통코드) 참고.
+
+### 로그인
+
+- `POST /api/auth/login` 으로 회사코드·아이디·비밀번호를 확인하고, 서명된 토큰(JWT)을 `HttpOnly`·`SameSite=Strict` 쿠키로 내려준다. 유지 시간은 8시간.
+- `/api/auth/login`, `/api/auth/logout`, `/actuator/health` 외의 모든 요청은 로그인이 필요하다. Swagger 는 `local` 프로필에서만 공개된다.
+- 요청마다 계정·고객사 상태를 확인하므로 사용 중지는 바로 적용된다. 비밀번호를 5번 연속 틀리면 잠긴다 (`sys_user.locked_at`).
+- 컨트롤러에서 로그인 사용자가 필요하면 `@AuthenticationPrincipal AuthUser user` 로 받는다.
+- **로컬 첫 계정**: `local` 프로필로 처음 실행할 때 회사코드 `DEFAULT`, 아이디 `admin` 을 만들고 비밀번호를 콘솔에 한 번만 보여 준다. 환경변수 `ERP_ADMIN_PASSWORD` 로 지정할 수도 있다.
+- **운영 배포**: `SPRING_PROFILES_ACTIVE` 를 `local` 이 아닌 값으로 지정하고, `ERP_JWT_SECRET` 에 32바이트 이상의 무작위 값을 넣는다. 없으면 서버가 시작되지 않는다. 쿠키는 HTTPS 에서만 전송되므로 HTTPS 가 필요하다.
+
+### 사용자와 권한
+
+- 사용자가 메뉴에서 할 수 있는 일 = **메뉴에 있는 기능(`sys_menu`) ∩ 역할에 허용된 기능(`sys_role_menu`)**. 역할이 여럿이면 합친다. 권한을 바꾸면 다음 요청부터 적용된다.
+- 관리자 역할(`sys_role.admin_yn = Y`)은 모든 메뉴를 쓴다. **시스템관리 아래 메뉴는 관리자 전용**이라 다른 역할에 줄 수 없다 (메뉴코드가 아니라 메뉴 트리로 판단).
+- 새 API 는 컨트롤러 메서드에 권한을 붙인다. 버튼을 숨기는 것은 편의이고 실제 차단은 여기서 한다.
+
+  ```java
+  @MenuPermission(menu = "HR_EMPLOYEE", action = PermissionAction.SAVE)
+  ```
+
+- 관리자가 계정을 만들거나 초기화하면 서버가 임시 비밀번호를 만들어 **한 번만** 보여 주고, 사용자는 첫 로그인 때 바꿔야 한다. 그 전에는 `/api/auth/**` 외의 API 를 쓸 수 없다.
+- 비밀번호를 바꾸거나 초기화하면 그 전에 발급된 로그인은 끊어진다. 계정은 지우지 않고 사용 중지한다.
+- 관리자 역할을 가진 사용 중 계정이 한 명도 남지 않게 되는 저장은 거부된다.
 
 ### JPA 와 MyBatis 나눠 쓰기
 

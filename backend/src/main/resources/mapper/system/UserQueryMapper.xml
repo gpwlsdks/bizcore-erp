@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itconv.erp.module.system.user.UserQueryMapper">
+
+    <!-- 사용자 목록 + 사원명, 역할 이름. 비밀번호 값은 조회하지 않는다 -->
+    <select id="findUsers" resultType="com.itconv.erp.module.system.user.UserDto$UserRow">
+        select u.login_id,
+               u.user_name,
+               u.emp_no,
+               e.emp_name,
+               u.email,
+               u.mobile_no,
+               u.use_yn,
+               case when u.locked_at is null then 'N' else 'Y' end as locked_yn,
+               u.login_fail_count,
+               u.must_change_password_yn,
+               to_char(u.last_login_at, 'YYYY-MM-DD HH24:MI')      as last_login_at,
+               (select string_agg(r.role_name, ', ' order by r.sort_order, r.role_code)
+                  from sys_user_role ur
+                  join sys_role r
+                    on r.tenant_id = ur.tenant_id
+                   and r.id = ur.role_id
+                 where ur.tenant_id = u.tenant_id
+                   and ur.user_id = u.id)                          as role_names
+          from sys_user u
+          left join hr_employee e
+            on e.tenant_id = u.tenant_id
+           and e.emp_no = u.emp_no
+         where u.tenant_id = #{tenantId}
+        <if test="keyword != null">
+           and (u.login_id ilike '%' || #{keyword} || '%'
+                or u.user_name ilike '%' || #{keyword} || '%'
+                or u.emp_no ilike '%' || #{keyword} || '%')
+        </if>
+        <if test="useYn != null">
+           and u.use_yn = #{useYn}
+        </if>
+        <if test="lockedYn != null">
+           and (u.locked_at is not null) = (#{lockedYn} = 'Y')
+        </if>
+         order by u.login_id
+    </select>
+
+    <!-- 사용 중인 역할과, 사용 중지됐어도 이 사용자가 이미 가진 역할 -->
+    <select id="findUserRoles" resultType="com.itconv.erp.module.system.user.UserDto$UserRoleRow">
+        select r.role_code,
+               r.role_name,
+               r.description,
+               r.admin_yn,
+               case when ur.id is null then 'N' else 'Y' end as assigned_yn
+          from sys_role r
+          left join sys_user u
+            on u.tenant_id = r.tenant_id
+           and u.login_id = #{loginId}
+          left join sys_user_role ur
+            on ur.tenant_id = r.tenant_id
+           and ur.role_id = r.id
+           and ur.user_id = u.id
+         where r.tenant_id = #{tenantId}
+           and (r.use_yn = 'Y' or ur.id is not null)
+         order by r.sort_order, r.role_code
+    </select>
+
+    <select id="existsEmployee" resultType="boolean">
+        select exists (
+            select 1
+              from hr_employee
+             where tenant_id = #{tenantId}
+               and emp_no = #{empNo})
+    </select>
+
+</mapper>

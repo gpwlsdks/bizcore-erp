@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import type { RegisteredActions } from '../components/CommonButtons';
 import { VisibleContext } from '../components/layout/visibility';
 import { menuApi, type Menu } from '../modules/system/menuApi';
@@ -27,6 +28,7 @@ function lastOf<T>(list: T[]): T | undefined {
 export default function MainLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const mainAreaRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -132,6 +134,11 @@ export default function MainLayout() {
     scopesRef.current.clear();
   };
 
+  const confirmLogout = () => {
+    if (dirtyPaths.size > 0 && !window.confirm(`저장하지 않은 화면이 ${dirtyPaths.size}개 있습니다. 로그아웃할까요?`)) return;
+    void logout();
+  };
+
   // 저장하지 않은 탭이 있으면 브라우저를 닫거나 새로고침할 때 확인한다
   useEffect(() => {
     if (dirtyPaths.size === 0) return;
@@ -189,7 +196,12 @@ export default function MainLayout() {
         />
         {drawerOpen && <div className="scrim" onClick={closeDrawer} />}
         <div ref={mainAreaRef} className="main-area">
-          <Header menuOpen={drawerOpen} onMenuClick={() => setDrawerOpen(true)} menuButtonRef={menuButtonRef} />
+          <Header
+            menuOpen={drawerOpen}
+            onMenuClick={() => setDrawerOpen(true)}
+            menuButtonRef={menuButtonRef}
+            onLogout={confirmLogout}
+          />
           <TabBar
             tabs={openTabs.map((path) => ({
               path,

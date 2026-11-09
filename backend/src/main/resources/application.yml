@@ -42,12 +42,16 @@ springdoc:
     path: /swagger-ui.html
 
 erp:
-  tenant:
-    header: X-Tenant-Id
-    default-id: DEFAULT
   cors:
     allowed-origins:
       - http://localhost:5173
+  auth:
+    # 토큰 서명 키. 운영에서는 반드시 환경변수로 지정한다 (없으면 서버가 시작되지 않음)
+    jwt-secret: ${ERP_JWT_SECRET:}
+    token-ttl: 8h
+    cookie-name: ERP_AUTH
+    cookie-secure: true
+    public-api-docs: false
 
 ---
 spring:
@@ -64,3 +68,10 @@ logging:
   level:
     # 로컬에서는 MyBatis 매퍼가 실행하는 SQL 과 파라미터를 로그로 본다
     mybatis: debug
+
+erp:
+  auth:
+    # 로컬 개발 전용 값. 운영에는 쓰지 않는다
+    jwt-secret: ${ERP_JWT_SECRET:local-development-only-secret-never-use-in-production}
+    cookie-secure: false
+    public-api-docs: true

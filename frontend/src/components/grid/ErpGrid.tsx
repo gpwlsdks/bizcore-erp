@@ -22,9 +22,11 @@ export interface ErpColumn<T> {
   title: string;
   /**
    * text: 글자, number: 오른쪽 정렬 숫자, amount: 천 단위 쉼표 금액,
-   * yn: Y/N 체크박스 (누르면 바로 바뀜)
+   * yn: Y/N 체크박스 (누르면 바로 바뀜), select: options 중에서 고르는 칸
    */
-  type?: 'text' | 'number' | 'amount' | 'yn';
+  type?: 'text' | 'number' | 'amount' | 'yn' | 'select';
+  /** select 칸의 선택지. 값은 value 로 저장되고 화면·엑셀에는 label 이 보인다 */
+  options?: { value: string; label: string }[];
   /** 맨 아래 합계 줄에 이 칸의 합계를 보인다 (number, amount) */
   sum?: boolean;
   width?: number;
@@ -107,6 +109,12 @@ function cloneRows<R>(rows: R[]): R[] {
     if (Array.isArray(copy._children)) copy._children = cloneRows(copy._children);
     return copy;
   });
+}
+
+/** select 칸의 값을 화면 글자로 */
+function labelOf(column: { options?: { value: string; label: string }[] }, value: unknown) {
+  if (value === null || value === undefined || value === '') return '';
+  return column.options?.find((o) => o.value === value)?.label ?? String(value);
 }
 
 const formatNumber = (value: unknown) =>
@@ -240,10 +248,11 @@ export default function ErpGrid<T extends object>({
         minWidth: c.minWidth ?? 60,
         frozen: c.frozen,
         download: !c.noExport,
-        // 빈 값이 엑셀에 "null" 글자로 들어가지 않도록
-        accessorDownload: (value: unknown) => value ?? '',
-        hozAlign: c.type === 'number' || c.type === 'amount' ? 'right' : c.type === 'yn' ? 'center' : 'left',
-        headerHozAlign: c.type === 'yn' ? 'center' : 'left',
+        // 빈 값이 엑셀에 "null" 글자로 들어가지 않도록, select 칸은 값 대신 글자로
+        accessorDownload: (value: unknown) => (c.type === 'select' ? labelOf(c, value) : value ?? ''),
+        hozAlign:
+          c.type === 'number' || c.type === 'amount' ? 'right' : c.type === 'yn' || c.type === 'select' ? 'center' : 'left',
+        headerHozAlign: c.type === 'yn' || c.type === 'select' ? 'center' : 'left',
         headerSort: !tree && c.type !== 'yn',
       };
 
@@ -252,7 +261,9 @@ export default function ErpGrid<T extends object>({
         definition.bottomCalcFormatter = (cell: CellComponent) => textElement(formatNumber(cell.getValue()));
       }
 
-      if (c.type === 'amount') {
+      if (c.type === 'select') {
+        definition.formatter = (cell: CellComponent) => textElement(labelOf(c, cell.getValue()));
+      } else if (c.type === 'amount') {
         // 화면에는 쉼표를 넣고, 엑셀에는 숫자 그대로 내보낸다
         definition.formatter = (cell: CellComponent) => textElement(formatNumber(cell.getValue()));
       } else if (c.type === 'yn') {
@@ -290,7 +301,12 @@ export default function ErpGrid<T extends object>({
 
       if (c.editable && c.type !== 'yn') {
         const editable = c.editable;
-        definition.editor = c.type === 'number' || c.type === 'amount' ? 'number' : 'input';
+        if (c.type === 'select') {
+          definition.editor = 'list';
+          definition.editorParams = { values: Object.fromEntries((c.options ?? []).map((o) => [o.value, o.label])) };
+        } else {
+          definition.editor = c.type === 'number' || c.type === 'amount' ? 'number' : 'input';
+        }
         definition.editable =
           typeof editable === 'function' ? (cell: CellComponent) => editable(cell.getRow().getData() as T) : true;
       }

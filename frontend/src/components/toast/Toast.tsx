@@ -40,17 +40,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const seq = useRef(0);
+  const visible = useRef(new Set<string>());
+  const keys = useRef(new Map<number, string>());
 
   const remove = useCallback((id: number) => {
     clearTimeout(timers.current.get(id));
     timers.current.delete(id);
+    visible.current.delete(keys.current.get(id) ?? '');
+    keys.current.delete(id);
     setItems((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
   const show = useCallback(
     (type: ToastType, text: string) => {
+      // 같은 알림이 이미 떠 있으면 또 띄우지 않는다 (여러 요청이 같은 이유로 실패할 때)
+      const key = `${type}:${text}`;
+      if (visible.current.has(key)) return;
+      visible.current.add(key);
       seq.current += 1;
       const id = seq.current;
+      keys.current.set(id, key);
       setItems((prev) => [...prev, { id, type, text }].slice(-MAX_VISIBLE));
       timers.current.set(
         id,
